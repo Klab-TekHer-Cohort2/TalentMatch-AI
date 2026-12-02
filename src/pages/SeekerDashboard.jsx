@@ -37,7 +37,7 @@ import { formatDate, formatRelative, initials, jobTypeLabel } from "../lib/utils
 
 const TABS = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
-  { key: "jobs", label: "Recommended jobs", icon: BriefcaseBusiness },
+  { key: "jobs", label: "Jobs", icon: BriefcaseBusiness },
   { key: "courses", label: "Courses", icon: GraduationCap },
   { key: "applications", label: "Applications", icon: FileText },
 ];
@@ -890,7 +890,6 @@ export default function SeekerDashboard() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold text-neutral-900">Recommended jobs</h2>
-                <p className="muted">Ranked by 60% semantic similarity and 40% skill overlap.</p>
               </div>
               <button type="button" onClick={loadJobs} disabled={jobsLoading || !cv} className="btn-secondary">
                 <RefreshCw size={15} className={jobsLoading ? "animate-spin" : ""} /> Refresh

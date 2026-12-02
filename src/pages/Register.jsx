@@ -114,14 +114,7 @@ export default function Register() {
               </h1>
               <ul className="mt-6 space-y-3 text-sm text-neutral-200">
                 <li>Structured CV analysis with skills, education and experience.</li>
-                <li>Hybrid 60/40 match scores with explanations and skill gaps.</li>
-                <li>Course advice grounded strictly in the catalog.</li>
-                <li>No demographic attributes used in matching.</li>
               </ul>
-            </div>
-            <div className="rounded-xl border border-white/15 bg-white/5 p-4 text-xs leading-relaxed text-neutral-200">
-              TalentMatch supports recruitment only. It never hires automatically, guarantees a job,
-              or issues certificates.
             </div>
           </div>
 

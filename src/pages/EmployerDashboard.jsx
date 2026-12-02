@@ -16,6 +16,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import Alert from "../components/Alert";
 import DashboardTabs from "../components/DashboardTabs";
 import EmptyState from "../components/EmptyState";
@@ -50,7 +51,11 @@ const today = new Date().toISOString().slice(0, 10);
 
 export default function EmployerDashboard() {
   const { user } = useAuth();
-  const [tab, setTab] = useState("jobs");
+  const location = useLocation();
+  const requestedTab = new URLSearchParams(location.search).get("tab");
+  const [tab, setTab] = useState(
+    TABS.some((item) => item.key === requestedTab) ? requestedTab : "jobs",
+  );
   const [profile, setProfile] = useState(null);
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -84,6 +89,11 @@ export default function EmployerDashboard() {
   const [passwordForm, setPasswordForm] = useState({ current: "", next: "", confirm: "" });
   const [changingPassword, setChangingPassword] = useState(false);
   const [passwordError, setPasswordError] = useState("");
+
+  useEffect(() => {
+    const requested = new URLSearchParams(location.search).get("tab");
+    if (TABS.some((item) => item.key === requested)) setTab(requested);
+  }, [location.search]);
 
   useEffect(() => {
     let cancelled = false;

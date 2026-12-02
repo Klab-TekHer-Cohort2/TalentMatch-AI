@@ -99,7 +99,7 @@ export default function Login() {
                 <Sparkles size={13} /> TalentMatch AI
               </span>
               <h1 className="mt-6 text-3xl font-bold leading-tight">
-                Welcome back to fairer, clearer hiring.
+                Welcome back to TalentMatch
               </h1>
               <p className="mt-3 text-sm leading-relaxed text-neutral-200">
                 Pick up your matches, applications and personalized course plan where you left off.

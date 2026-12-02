@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   BadgeCheck,
-  BookOpen,
   BrainCircuit,
   BriefcaseBusiness,
   CheckCircle2,
@@ -9,7 +8,6 @@ import {
   GraduationCap,
   Search,
   ShieldCheck,
-  Sparkles,
   Target,
   Users,
 } from "lucide-react";
@@ -67,9 +65,7 @@ export default function Home() {
           <div className="pointer-events-none absolute -right-16 top-40 h-80 w-80 rounded-full bg-neutral-200/40 blur-3xl" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
             <div className="animate-fade-in">
-              <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-black shadow-sm">
-                <Sparkles size={14} /> AI matching + grounded course advice
-              </span>
+
               <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-neutral-900 sm:text-5xl">
                 Match the role.
                 <br />
@@ -89,24 +85,14 @@ export default function Home() {
                   I&apos;m hiring <Users size={18} />
                 </Link>
               </div>
+              <Link to="/jobs" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-900 hover:underline">
+                Browse all open jobs first <ArrowRight size={15} />
+              </Link>
               <p className="mt-4 flex items-center gap-2 text-xs font-medium text-neutral-500">
                 <ShieldCheck size={14} className="text-neutral-600" />
                 
               </p>
-              <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-neutral-200 pt-6">
-                <div>
-                  <dt className="text-2xl font-bold text-neutral-900">60/40</dt>
-                  <dd className="text-xs text-neutral-500">Semantic + skill score</dd>
-                </div>
-                <div>
-                  <dt className="text-2xl font-bold text-neutral-900">50</dt>
-                  <dd className="text-xs text-neutral-500">Seed catalog courses</dd>
-                </div>
-                <div>
-                  <dt className="text-2xl font-bold text-neutral-900">2</dt>
-                  <dd className="text-xs text-neutral-500">Purpose-built dashboards</dd>
-                </div>
-              </dl>
+
             </div>
 
             <div className="relative animate-fade-in lg:justify-self-end">
@@ -236,37 +222,6 @@ export default function Home() {
               <Link to="/register?role=employer" className="btn-secondary mt-6 w-full">
                 Create an employer account
               </Link>
-            </div>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-8 rounded-3xl border border-neutral-200 bg-gradient-to-br from-neutral-900 to-neutral-950 p-8 text-white sm:p-10 lg:grid-cols-[1.2fr_0.8fr]">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold">
-                <BookOpen size={13} /> RAG course advisor
-              </span>
-              <h2 className="mt-4 text-3xl font-bold tracking-tight">
-                Advice grounded in a real catalog — never invented.
-              </h2>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-neutral-300">
-                We compare your CV skills with each job&apos;s requirements, retrieve the most
-                relevant courses per gap from ChromaDB, then ask Claude to write advice using only
-                those retrieved courses. No hallucinated providers, no fake certificates.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-5 text-sm">
-              <p className="text-xs font-semibold uppercase tracking-wide text-neutral-300">Scope</p>
-              <p className="mt-2 leading-relaxed text-neutral-300">
-                TalentMatch supports recruitment only. It does not hire automatically, does not
-                guarantee jobs, and does not issue certificates. Employers always make the final
-                hiring decision.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-neutral-200">Explainable</span>
-                <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-neutral-200">Fair</span>
-                <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-neutral-200">Grounded</span>
-              </div>
             </div>
           </div>
         </section>

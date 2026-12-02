@@ -58,8 +58,7 @@ export default function Courses() {
             Learn the skills employers ask for
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-            These are the courses used by the RAG advisor. Recommendations only reference this
-            catalog — TalentMatch does not create courses, sell them, or issue certificates.
+            Explore courses that help you build in-demand skills.
           </p>
         </div>
 
