@@ -33,6 +33,61 @@ def test_job_creation_extracts_skills(client, register_user, auth_headers):
     assert job["employer"]["company_name"] == "Skill Co"
 
 
+def test_public_job_listing_hides_closed_and_expired(client, register_user, db):
+    employer = register_user(role="employer", company_name="Public Co")
+    profile = db.scalar(
+        select(EmployerProfile).where(EmployerProfile.user_id == employer["user"]["id"])
+    )
+    db.add_all(
+        [
+            Job(
+                employer_id=profile.id,
+                title="Public Backend Role",
+                description="Build Python APIs.",
+                required_skills=["Python"],
+                location="Remote",
+                job_type="full_time",
+                status="open",
+            ),
+            Job(
+                employer_id=profile.id,
+                title="Closed Role",
+                description="Build Python APIs.",
+                required_skills=["Python"],
+                location="Remote",
+                status="closed",
+            ),
+            Job(
+                employer_id=profile.id,
+                title="Expired Role",
+                description="Build Python APIs.",
+                required_skills=["Python"],
+                location="Remote",
+                status="open",
+                deadline=date.today() - timedelta(days=1),
+            ),
+        ]
+    )
+    db.commit()
+
+    response = client.get("/jobs")
+    assert response.status_code == 200
+    titles = [job["title"] for job in response.json()]
+    assert "Public Backend Role" in titles
+    assert "Closed Role" not in titles
+    assert "Expired Role" not in titles
+    public_job = next(job for job in response.json() if job["title"] == "Public Backend Role")
+    assert public_job["employer"]["company_name"] == "Public Co"
+    assert "application_count" not in public_job
+
+    assert [job["title"] for job in client.get("/jobs", params={"q": "Public Co"}).json()] == [
+        "Public Backend Role"
+    ]
+    assert client.get("/jobs", params={"q": "no-such-skill"}).json() == []
+    assert client.get("/jobs", params={"q": "Public Co", "job_type": "contract"}).json() == []
+    assert client.get("/jobs", params={"q": "Public Co", "location": "Berlin"}).json() == []
+
+
 def test_employer_can_only_delete_own_jobs(client, register_user, auth_headers):
     owner = register_user(role="employer", company_name="Owner Co")
     stranger = register_user(role="employer", company_name="Stranger Co")

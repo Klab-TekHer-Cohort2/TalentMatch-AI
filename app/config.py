@@ -36,6 +36,12 @@ class Settings(BaseSettings):
     vector_collection: str = "courses"
     rag_top_k: int = 4
 
+    chat_max_message_chars: int = 2000
+    chat_max_history: int = 10
+    chat_max_tokens: int = 700
+    chat_rate_limit_requests: int = 20
+    chat_rate_limit_window_seconds: int = 60
+
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""

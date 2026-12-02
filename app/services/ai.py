@@ -1,7 +1,7 @@
 import json
 import logging
 import re
-from typing import Any
+from typing import Any, Iterator
 
 from ..config import settings
 from .skills import extract_skills, merge_skills, normalize_skills
@@ -46,6 +46,43 @@ TITLE_HINTS = [
     "ios developer",
     "android developer",
 ]
+
+_DATE_RANGE = re.compile(
+    r"(?P<start>(?:[A-Za-z]{3,9}\.?\s+)?(?:\d{1,2}\s*/\s*)?(?:19|20)\d{2})"
+    r"\s*(?:-|–|—|to)\s*"
+    r"(?P<end>(?:[A-Za-z]{3,9}\.?\s+)?(?:\d{1,2}\s*/\s*)?(?:19|20)\d{2}|present|current|now)",
+    re.IGNORECASE,
+)
+_ROLE_WORDS = (
+    "engineer",
+    "developer",
+    "manager",
+    "analyst",
+    "designer",
+    "specialist",
+    "support",
+    "intern",
+    "ambassador",
+    "facilitator",
+    "officer",
+    "technician",
+    "administrator",
+    "coordinator",
+    "assistant",
+    "consultant",
+    "trainee",
+    "lead",
+)
+_SECTION_HEADER = re.compile(
+    r"^\s*(work\s+experience|experience|employment|education|skills|certificates?|languages|interests|projects?)\b",
+    re.IGNORECASE,
+)
+_CONTACT_LINE = re.compile(r"^(contact|tel|phone|mobile|email|e-mail)\b", re.IGNORECASE)
+_EDUCATION_LINE = re.compile(
+    r"\b(diploma|bachelor|master|university|college|school|institute|certificate)\b",
+    re.IGNORECASE,
+)
+_TRAINING_LINE = re.compile(r"\b(training|workshop|course)\b", re.IGNORECASE)
 
 
 def _strip_code_fences(text: str) -> str:
@@ -110,12 +147,9 @@ def _heuristic_titles(text: str) -> list[str]:
     lowered = text.lower()
     found = [title for title in TITLE_HINTS if title in lowered]
     if not found:
-        for line in text.splitlines()[:25]:
+        for line in text.splitlines():
             line = line.strip()
-            if 4 <= len(line) <= 70 and any(
-                word in line.lower()
-                for word in ("engineer", "developer", "manager", "analyst", "designer", "specialist")
-            ):
+            if 4 <= len(line) <= 70 and any(word in line.lower() for word in _ROLE_WORDS):
                 found.append(line)
     return list(dict.fromkeys(found))[:8]
 
@@ -123,10 +157,79 @@ def _heuristic_titles(text: str) -> list[str]:
 def _heuristic_experience(text: str) -> list[dict[str, Any]]:
     lines = [line.strip(" \t•-*") for line in text.splitlines() if line.strip()]
     items: list[dict[str, Any]] = []
-    for line in lines:
-        if re.search(r"(19|20)\d{2}\s*[-–—to]+\s*((19|20)\d{2}|present|current)", line, re.IGNORECASE):
-            if 8 <= len(line) <= 220:
-                items.append({"title": "", "company": "", "start": "", "end": "", "description": line})
+    section = "other"
+    for index, line in enumerate(lines):
+        lowered = line.lower()
+        if _SECTION_HEADER.match(line):
+            if "experience" in lowered or "employment" in lowered:
+                section = "experience"
+            elif "education" in lowered:
+                section = "education"
+            else:
+                section = "other"
+            continue
+        if lowered.startswith("achievement") or lowered.startswith("task"):
+            continue
+        if _EDUCATION_LINE.search(line):
+            section = "education"
+            continue
+        if _TRAINING_LINE.search(line):
+            continue
+        match = _DATE_RANGE.search(line)
+        if not match or section != "experience":
+            continue
+        if not (8 <= len(line) <= 240):
+            continue
+
+        title = ""
+        company = ""
+        title_index = -1
+        for previous in range(index - 1, max(-1, index - 5), -1):
+            candidate = lines[previous]
+            if _DATE_RANGE.search(candidate) or _CONTACT_LINE.match(candidate):
+                continue
+            if any(word in candidate.lower() for word in _ROLE_WORDS):
+                title = candidate[:120]
+                title_index = previous
+                break
+
+        if title_index >= 0:
+            for following in range(title_index + 1, index):
+                candidate = lines[following]
+                candidate_lower = candidate.lower()
+                if (
+                    len(candidate) < 3
+                    or _DATE_RANGE.search(candidate)
+                    or _CONTACT_LINE.match(candidate)
+                    or candidate_lower.startswith("achievement")
+                    or candidate_lower.startswith("task")
+                    or _EDUCATION_LINE.search(candidate)
+                ):
+                    continue
+                company = candidate[:120]
+                break
+
+        if not title:
+            for previous in range(index - 1, max(-1, index - 3), -1):
+                candidate = lines[previous]
+                if (
+                    3 <= len(candidate) <= 120
+                    and not _DATE_RANGE.search(candidate)
+                    and not _CONTACT_LINE.match(candidate)
+                    and not _EDUCATION_LINE.search(candidate)
+                ):
+                    title = candidate[:120]
+                    break
+
+        items.append(
+            {
+                "title": title,
+                "company": company,
+                "start": match.group("start").strip(),
+                "end": match.group("end").strip(),
+                "description": line[:400],
+            }
+        )
         if len(items) >= 8:
             break
     return items
@@ -220,6 +323,31 @@ class AIService:
         except Exception as exc:
             logger.warning("Claude request failed: %s", exc)
             return None
+
+    def stream_chat(
+        self,
+        system: str,
+        messages: list[dict[str, str]],
+        max_tokens: int = 700,
+    ) -> Iterator[str] | None:
+        if self._client is None:
+            return None
+
+        def _generator() -> Iterator[str]:
+            try:
+                with self._client.messages.stream(
+                    model=settings.anthropic_model,
+                    max_tokens=max_tokens,
+                    system=system,
+                    messages=messages,
+                ) as stream:
+                    for text in stream.text_stream:
+                        if text:
+                            yield text
+            except Exception as exc:
+                logger.warning("Claude streaming failed: %s", exc)
+
+        return _generator()
 
     def extract_cv(self, text: str) -> dict[str, Any]:
         heuristic = {

@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
 from .database import Base, SessionLocal, engine, ensure_user_email_verification_columns
-from .routers import auth, courses, employer, seeker
+from .routers import auth, chat, courses, employer, jobs, seeker
 from .services.course_advisor import ensure_course_index
 from .services.embeddings import embedder
 from .services.vector_store import course_store
@@ -49,9 +49,11 @@ app.add_middleware(
 )
 
 app.include_router(auth.router)
+app.include_router(jobs.router)
 app.include_router(seeker.router)
 app.include_router(employer.router)
 app.include_router(courses.router)
+app.include_router(chat.router)
 
 
 @app.get("/", tags=["System"])

@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
@@ -195,6 +195,21 @@ class JobOut(ORMModel):
     application_count: int = 0
 
 
+class PublicJobOut(ORMModel):
+    id: int
+    title: str
+    description: str
+    required_skills: list[str] = []
+    location: str | None = None
+    job_type: str
+    salary_min: int | None = None
+    salary_max: int | None = None
+    currency: str
+    deadline: date | None = None
+    created_at: datetime | None = None
+    employer: EmployerPublic | None = None
+
+
 class JobRecommendation(JobOut):
     score: float
     semantic_score: float
@@ -281,3 +296,30 @@ class CourseAdviceOut(BaseModel):
 
 class MessageOut(BaseModel):
     message: str
+
+
+# ---------- Chat ----------
+class ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=2000)
+
+    @field_validator("content")
+    @classmethod
+    def clean_content(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("content must not be empty")
+        return cleaned
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=2000)
+    history: list[ChatTurn] = Field(default_factory=list, max_length=10)
+
+    @field_validator("message")
+    @classmethod
+    def clean_message(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("message must not be empty")
+        return cleaned
